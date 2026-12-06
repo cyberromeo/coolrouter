@@ -1,3 +1,4 @@
+import { getGitHubCopilotTokenHeaders } from "@coolrouter/open-sse/config/clientIdentity.ts";
 import { GITHUB_CONFIG } from "../constants/oauth";
 
 export const github = {
@@ -52,12 +53,7 @@ export const github = {
   },
   postExchange: async (tokens) => {
     const copilotRes = await fetch(GITHUB_CONFIG.copilotTokenUrl, {
-      headers: {
-        Authorization: `Bearer ${tokens.access_token}`,
-        Accept: "application/json",
-        "X-GitHub-Api-Version": GITHUB_CONFIG.apiVersion,
-        "User-Agent": GITHUB_CONFIG.userAgent,
-      },
+      headers: getGitHubCopilotTokenHeaders(`token ${tokens.access_token}`),
     });
     const copilotToken = copilotRes.ok ? await copilotRes.json() : {};
 

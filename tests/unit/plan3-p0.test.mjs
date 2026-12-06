@@ -28,10 +28,10 @@ test("getModelInfoCore keeps openai fallback for gpt-4o", async () => {
   assert.equal(info.model, "gpt-4o");
 });
 
-test("getModelInfoCore resolves gpt-5.4 to codex", async () => {
-  const info = await getModelInfoCore("gpt-5.4", {});
+test("getModelInfoCore resolves gpt-5.5-xhigh to codex", async () => {
+  const info = await getModelInfoCore("gpt-5.5-xhigh", {});
   assert.equal(info.provider, "codex");
-  assert.equal(info.model, "gpt-5.4");
+  assert.equal(info.model, "gpt-5.5-xhigh");
 });
 
 test("getModelInfoCore returns explicit ambiguity metadata for ambiguous unprefixed model", async () => {
@@ -51,7 +51,7 @@ test("getModelInfoCore canonicalizes github legacy alias with explicit provider 
 
 test("GithubExecutor routes codex-family model to /responses", () => {
   const executor = new GithubExecutor();
-  const url = executor.buildUrl("gpt-5.1-codex", true);
+  const url = executor.buildUrl("gpt-5.6-sol", true);
   assert.match(url, /\/responses$/);
 });
 

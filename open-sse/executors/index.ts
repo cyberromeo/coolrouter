@@ -1,3 +1,4 @@
+import { getRetiredProviderReason } from "../config/retiredProviders.ts";
 import { AntigravityExecutor } from "./antigravity.ts";
 import { GeminiCLIExecutor } from "./gemini-cli.ts";
 import { GithubExecutor } from "./github.ts";
@@ -37,7 +38,29 @@ const executors = {
 
 const defaultCache = new Map();
 
+class RetiredProviderExecutor extends DefaultExecutor {
+  constructor(
+    provider: string,
+    private readonly reason: string
+  ) {
+    super(provider);
+  }
+
+  async execute() {
+    const body = {
+      error: { message: this.reason, type: "provider_retired", code: "provider_retired" },
+    };
+    const response = new Response(JSON.stringify(body), {
+      status: 410,
+      headers: { "Content-Type": "application/json" },
+    });
+    return { response, url: "", headers: {}, transformedBody: null } as any;
+  }
+}
+
 export function getExecutor(provider) {
+  const retiredReason = getRetiredProviderReason(provider);
+  if (retiredReason) return new RetiredProviderExecutor(provider, retiredReason);
   if (executors[provider]) return executors[provider];
   if (!defaultCache.has(provider)) defaultCache.set(provider, new DefaultExecutor(provider));
   return defaultCache.get(provider);

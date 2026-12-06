@@ -63,8 +63,9 @@ test("GithubExecutor.buildHeaders prefers Copilot token and sets GitHub-specific
 
   assert.equal(headers.Authorization, "Bearer copilot-token");
   assert.equal(headers.Accept, "text/event-stream");
-  assert.equal(headers["x-github-api-version"], "2025-04-01");
-  assert.equal(headers["openai-intent"], "conversation-panel");
+  assert.equal(headers["x-github-api-version"], "2026-08-01");
+  assert.equal(headers["openai-intent"], "conversation-agent");
+  assert.equal(headers["copilot-integration-id"], "copilot-developer-cli");
   assert.ok(headers["x-request-id"]);
 });
 

@@ -2,6 +2,7 @@
  * Usage Fetcher - Get usage data from provider APIs
  */
 
+import { getAntigravityUserAgent, getGitHubCopilotUsageHeaders } from "../config/clientIdentity.ts";
 import { PROVIDERS } from "../config/constants.ts";
 import { safePercentage } from "@/shared/utils/formatting";
 
@@ -22,7 +23,9 @@ const ANTIGRAVITY_CONFIG = {
   get clientSecret() {
     return PROVIDERS.antigravity.clientSecret;
   },
-  userAgent: "antigravity/1.11.3 Darwin/arm64",
+  get userAgent() {
+    return getAntigravityUserAgent();
+  },
 };
 
 // Codex (OpenAI) API config
@@ -230,14 +233,7 @@ async function getGitHubUsage(accessToken, providerSpecificData) {
 
     // copilot_internal/user API requires GitHub OAuth token, not copilotToken
     const response = await fetch("https://api.github.com/copilot_internal/user", {
-      headers: {
-        Authorization: `token ${accessToken}`,
-        Accept: "application/json",
-        "X-GitHub-Api-Version": GITHUB_CONFIG.apiVersion,
-        "User-Agent": GITHUB_CONFIG.userAgent,
-        "Editor-Version": "vscode/1.100.0",
-        "Editor-Plugin-Version": "copilot-chat/0.26.7",
-      },
+      headers: getGitHubCopilotUsageHeaders(`token ${accessToken}`),
     });
 
     if (!response.ok) {

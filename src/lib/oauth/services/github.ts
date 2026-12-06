@@ -1,3 +1,4 @@
+import { getGitHubCopilotTokenHeaders } from "@coolrouter/open-sse/config/clientIdentity.ts";
 import { OAuthService } from "./oauth";
 import { GITHUB_CONFIG } from "../constants/oauth";
 import { spinner as createSpinner } from "../utils/ui";
@@ -104,12 +105,7 @@ export class GitHubService extends OAuthService {
    */
   async getCopilotToken(accessToken) {
     const response = await fetch(`${GITHUB_CONFIG.copilotTokenUrl}`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`, // GitHub API typically uses Bearer
-        Accept: "application/json",
-        "X-GitHub-Api-Version": GITHUB_CONFIG.apiVersion,
-        "User-Agent": GITHUB_CONFIG.userAgent,
-      },
+      headers: getGitHubCopilotTokenHeaders(`token ${accessToken}`),
     });
 
     if (!response.ok) {

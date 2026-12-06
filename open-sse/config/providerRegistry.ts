@@ -7,6 +7,17 @@
  */
 
 import { platform, arch } from "os";
+import {
+  ANTIGRAVITY_GENERATION_BASE_URLS,
+  CLAUDE_CLI_VERSION,
+  CLAUDE_CODE_BETAS,
+  CLAUDE_STAINLESS_PACKAGE_VERSION,
+  getAntigravityUserAgent,
+  getCodexHeaders,
+  getGitHubCopilotChatHeaders,
+} from "./clientIdentity.ts";
+import { SYNCED_PROVIDER_MODELS } from "./providerCatalogSync.ts";
+import { RETIRED_PROVIDERS } from "./retiredProviders.ts";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -144,15 +155,14 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     defaultContextLength: 200000,
     headers: {
       "Anthropic-Version": "2023-06-01",
-      "Anthropic-Beta":
-        "claude-code-20250219,oauth-2025-04-20,interleaved-thinking-2025-05-14,fine-grained-tool-streaming-2025-05-14,context-management-2025-06-27,prompt-caching-scope-2026-01-05",
+      "Anthropic-Beta": CLAUDE_CODE_BETAS,
       "Anthropic-Dangerous-Direct-Browser-Access": "true",
-      "User-Agent": "claude-cli/2.1.63 (external, cli)",
+      "User-Agent": `claude-cli/${CLAUDE_CLI_VERSION} (external, cli)`,
       "X-App": "cli",
       "X-Stainless-Helper-Method": "stream",
       "X-Stainless-Retry-Count": "0",
-      "X-Stainless-Runtime-Version": "v24.3.0",
-      "X-Stainless-Package-Version": "0.74.0",
+      "X-Stainless-Runtime-Version": process.version,
+      "X-Stainless-Package-Version": CLAUDE_STAINLESS_PACKAGE_VERSION,
       "X-Stainless-Runtime": "node",
       "X-Stainless-Lang": "js",
       "X-Stainless-Arch": mapStainlessArch(),
@@ -237,11 +247,7 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     authType: "oauth",
     authHeader: "bearer",
     defaultContextLength: 400000,
-    headers: {
-      Version: "0.92.0",
-      "Openai-Beta": "responses=experimental",
-      "User-Agent": "codex-cli/0.92.0 (Windows 10.0.26100; x64)",
-    },
+    headers: getCodexHeaders(),
     oauth: {
       clientIdEnv: "CODEX_OAUTH_CLIENT_ID",
       clientIdDefault: "",
@@ -347,11 +353,7 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     alias: undefined,
     format: "antigravity",
     executor: "antigravity",
-    baseUrls: [
-      "https://daily-cloudcode-pa.googleapis.com",
-      "https://daily-cloudcode-pa.sandbox.googleapis.com",
-      "https://cloudcode-pa.googleapis.com",
-    ],
+    baseUrls: ANTIGRAVITY_GENERATION_BASE_URLS,
     urlBuilder: (base, model, stream) => {
       const path = stream
         ? "/v1internal:streamGenerateContent?alt=sse"
@@ -361,7 +363,7 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     authType: "oauth",
     authHeader: "bearer",
     headers: {
-      "User-Agent": `antigravity/1.107.0 ${platform()}/${arch()}`,
+      "User-Agent": getAntigravityUserAgent(),
     },
     oauth: {
       clientIdEnv: "ANTIGRAVITY_OAUTH_CLIENT_ID",
@@ -391,18 +393,7 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     authType: "oauth",
     authHeader: "bearer",
     defaultContextLength: 128000,
-    headers: {
-      "copilot-integration-id": "vscode-chat",
-      "editor-version": "vscode/1.110.0",
-      "editor-plugin-version": "copilot-chat/0.38.0",
-      "user-agent": "GitHubCopilotChat/0.38.0",
-      "openai-intent": "conversation-panel",
-      "x-github-api-version": "2025-04-01",
-      "x-vscode-user-agent-library-version": "electron-fetch",
-      "X-Initiator": "user",
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
+    headers: getGitHubCopilotChatHeaders(),
     models: [
       { id: "gpt-4.1", name: "GPT-4.1" },
       { id: "gpt-4o", name: "GPT-4o" },
@@ -445,8 +436,6 @@ export const REGISTRY: Record<string, RegistryEntry> = {
       "Content-Type": "application/json",
       Accept: "application/vnd.amazon.eventstream",
       "X-Amz-Target": "AmazonCodeWhispererStreamingService.GenerateAssistantResponse",
-      "User-Agent": "AWS-SDK-JS/3.0.0 kiro-ide/1.0.0",
-      "X-Amz-User-Agent": "aws-sdk-js/3.0.0 kiro-ide/1.0.0",
     },
     oauth: {
       tokenUrl: "https://prod.us-east-1.auth.desktop.kiro.dev/refreshToken",
@@ -877,7 +866,7 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     alias: "ds",
     format: "openai",
     executor: "default",
-    baseUrl: "https://api.deepseek.com/v1/chat/completions",
+    baseUrl: "https://api.deepseek.com/chat/completions",
     authType: "apikey",
     authHeader: "bearer",
     models: [
@@ -1053,7 +1042,8 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     alias: "cohere",
     format: "openai",
     executor: "default",
-    baseUrl: "https://api.cohere.com/v2/chat",
+    // OpenAI-format requests need Cohere's compatibility endpoint; /v2/chat is the native API.
+    baseUrl: "https://api.cohere.com/compatibility/v1/chat/completions",
     authType: "apikey",
     authHeader: "bearer",
     models: [
@@ -1144,11 +1134,9 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     alias: "hf",
     format: "openai",
     executor: "default",
-    // HuggingFace Inference API — OpenAI-compatible endpoint
-    // Users must set their provider-specific baseUrl (model endpoint) in providerSpecificData.baseUrl
-    // or use a fixed model like: https://router.huggingface.co/ngc/nvidia/llama-3_1-nemotron-51b-instruct
-    baseUrl:
-      "https://router.huggingface.co/hf-inference/models/meta-llama/Meta-Llama-3.1-70B-Instruct/v1/chat/completions",
+    // Inference Providers router: one OpenAI-compatible endpoint for every model.
+    // The old per-model hf-inference URL pinned every request to Llama 3.1 70B.
+    baseUrl: "https://router.huggingface.co/v1/chat/completions",
     authType: "apikey",
     authHeader: "bearer",
     models: [
@@ -1290,7 +1278,8 @@ export const REGISTRY: Record<string, RegistryEntry> = {
     format: "openai",
     executor: "pollinations",
     // No API key required for basic use. Proxy to GPT-5, Claude, Gemini, DeepSeek, Llama 4.
-    baseUrl: "https://text.pollinations.ai/openai/chat/completions",
+    // The classic text.pollinations.ai API was retired; gen.pollinations.ai is current.
+    baseUrl: "https://gen.pollinations.ai/v1/chat/completions",
     authType: "apikey", // Optional — works without one too
     authHeader: "bearer",
     models: [
@@ -1428,6 +1417,12 @@ export const REGISTRY: Record<string, RegistryEntry> = {
 // ── Generator Functions ───────────────────────────────────────────────────
 
 /** Generate legacy PROVIDERS object shape for constants.js backward compatibility */
+// Current model catalogs (see providerCatalogSync.ts). Retired providers keep their
+// entries so stored connections still resolve; their executor answers 410.
+for (const [id, models] of Object.entries(SYNCED_PROVIDER_MODELS)) {
+  if (REGISTRY[id] && !RETIRED_PROVIDERS[id]) REGISTRY[id].models = models;
+}
+
 export function generateLegacyProviders(): Record<string, LegacyProvider> {
   const providers: Record<string, LegacyProvider> = {};
   for (const [id, entry] of Object.entries(REGISTRY)) {

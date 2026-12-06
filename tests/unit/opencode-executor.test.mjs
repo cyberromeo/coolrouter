@@ -157,10 +157,12 @@ describe("OpencodeExecutor", () => {
         createInput("minimax-m2.7", true, { apiKey: "claude-key" })
       );
 
+      assert.match(result.headers["x-opencode-session"], /^cr_[0-9a-f]{32}$/);
       assert.deepEqual(result.headers, {
         "x-api-key": "claude-key",
         "Content-Type": "application/json",
         "anthropic-version": "2023-06-01",
+        "x-opencode-session": result.headers["x-opencode-session"],
         Accept: "text/event-stream",
       });
       assert.deepEqual(fetchCalls[0].options.headers, result.headers);
@@ -186,4 +188,35 @@ describe("OpencodeExecutor", () => {
       assert.deepEqual(fetchCalls[0].options.headers, result.headers);
     });
   });
+});
+
+it("opencode-go sends a stable x-opencode-session per conversation", async () => {
+  const { OpencodeExecutor, resolveOpencodeSession } =
+    await import("../../open-sse/executors/opencode.ts");
+  const body = { messages: [{ role: "user", content: "hello" }] };
+  const a = resolveOpencodeSession(null, body);
+  const b = resolveOpencodeSession(null, {
+    messages: [
+      ...body.messages,
+      { role: "assistant", content: "hi" },
+      { role: "user", content: "more" },
+    ],
+  });
+  assert.equal(a, b, "later turns keep the first turn's session");
+  assert.equal(resolveOpencodeSession({ "X-Session-Id": "abc" }, body), "abc");
+  assert.equal(resolveOpencodeSession(null, { ...body, metadata: { session_id: "s1" } }), "s1");
+
+  const executor = new OpencodeExecutor("opencode-go");
+  const seen = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url: String(url), session: init.headers["x-opencode-session"] });
+    return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    await executor.execute({ model: "x", body, stream: false, credentials: { apiKey: "k" } });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(seen[0].session, a);
 });

@@ -1,3 +1,7 @@
+import {
+  getAntigravityApiHeaders,
+  getAntigravityLoadCodeAssistMetadata,
+} from "@coolrouter/open-sse/config/clientIdentity.ts";
 import { ANTIGRAVITY_CONFIG } from "../constants/oauth";
 
 export const antigravity = {
@@ -44,18 +48,8 @@ export const antigravity = {
     return await response.json();
   },
   postExchange: async (tokens) => {
-    const headers = {
-      Authorization: `Bearer ${tokens.access_token}`,
-      "Content-Type": "application/json",
-      "User-Agent": ANTIGRAVITY_CONFIG.loadCodeAssistUserAgent,
-      "X-Goog-Api-Client": ANTIGRAVITY_CONFIG.loadCodeAssistApiClient,
-      "Client-Metadata": ANTIGRAVITY_CONFIG.loadCodeAssistClientMetadata,
-    };
-    const metadata = {
-      ideType: "IDE_UNSPECIFIED",
-      platform: "PLATFORM_UNSPECIFIED",
-      pluginType: "GEMINI",
-    };
+    const headers = getAntigravityApiHeaders(tokens.access_token);
+    const metadata = getAntigravityLoadCodeAssistMetadata();
 
     const userInfoRes = await fetch(`${ANTIGRAVITY_CONFIG.userInfoUrl}?alt=json`, {
       headers: { Authorization: `Bearer ${tokens.access_token}` },

@@ -1195,38 +1195,23 @@ test("chatCore redirects background utility tasks to a cheaper mapped model", as
   assert.equal(call.body.model, "gpt-5-mini");
 });
 
-test("chatCore retries Qwen quota 429 responses before succeeding", async () => {
-  globalThis.setTimeout = (callback, _ms, ...args) => {
-    callback(...args);
-    return 0;
-  };
-
+test("chatCore answers 410 for a retired provider without calling upstream", async () => {
   const { calls, result } = await invokeChatCore({
     provider: "qwen",
     model: "qwen3-coder",
     body: {
       model: "qwen3-coder",
       stream: false,
-      messages: [{ role: "user", content: "retry the quota hit" }],
+      messages: [{ role: "user", content: "hello" }],
     },
-    responseFactory(_captured, seenCalls) {
-      if (seenCalls.length === 1) {
-        return new Response(
-          JSON.stringify({ error: { message: "You exceeded your current quota for Qwen." } }),
-          {
-            status: 429,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
-      }
-      return buildOpenAIResponse(false, "qwen recovered");
+    responseFactory() {
+      return buildOpenAIResponse(false, "should not be called");
     },
   });
 
-  const payload = await result.response.json();
-  assert.equal(result.success, true);
-  assert.equal(calls.length, 2);
-  assert.equal(payload.choices[0].message.content, "qwen recovered");
+  assert.equal(calls.length, 0);
+  assert.equal(result.success, false);
+  assert.equal(result.status, 410);
 });
 
 test("chatCore persists Codex quota headers and scope cooldown on 429 responses", async () => {

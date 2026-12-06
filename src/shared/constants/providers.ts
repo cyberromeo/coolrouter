@@ -3,7 +3,16 @@
 // Free Providers
 export const FREE_PROVIDERS = {
   qoder: { id: "qoder", alias: "if", name: "Qoder AI", icon: "water_drop", color: "#6366F1" },
-  qwen: { id: "qwen", alias: "qw", name: "Qwen Code", icon: "psychology", color: "#10B981" },
+  qwen: {
+    id: "qwen",
+    alias: "qw",
+    name: "Qwen Code",
+    icon: "psychology",
+    color: "#10B981",
+    deprecated: true,
+    deprecationReason:
+      "Qwen Code's OAuth sign-in was shut down. Connect Alibaba (DashScope) with an API key instead.",
+  },
   "gemini-cli": {
     id: "gemini-cli",
     alias: "gemini-cli",
@@ -310,6 +319,8 @@ export const APIKEY_PROVIDERS = {
     color: "#00D4FF",
     textIcon: "HY",
     website: "https://hyperbolic.xyz",
+    deprecated: true,
+    deprecationReason: "Hyperbolic decommissioned its inference API.",
   },
   deepgram: {
     id: "deepgram",
@@ -565,6 +576,8 @@ export const APIKEY_PROVIDERS = {
       "500+ models (GPT-5, Claude Opus 4, Gemini 3 Pro, Grok 4, DeepSeek V3...) — Users pay via free Puter account",
     passthroughModels: true,
     authHint: "Get token at puter.com/dashboard → Copy Auth Token",
+    deprecated: true,
+    deprecationReason: "Puter was removed at its owner's request.",
   },
   "cloudflare-ai": {
     id: "cloudflare-ai",
@@ -730,7 +743,6 @@ export const ID_TO_ALIAS = Object.values(AI_PROVIDERS).reduce((acc, p) => {
 // Providers that support usage/quota API
 export const USAGE_SUPPORTED_PROVIDERS = [
   "antigravity",
-  "gemini-cli",
   "kiro",
   "github",
   "codex",

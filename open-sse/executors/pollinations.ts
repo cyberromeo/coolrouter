@@ -6,7 +6,8 @@ import { PROVIDERS } from "../config/constants.ts";
  * Pollinations AI works WITHOUT any API key for basic use (1 req/15s).
  * If an API key is provided, higher rate limits apply.
  *
- * Endpoint: https://text.pollinations.ai/openai/chat/completions
+ * Endpoints: keyless requests use the free Classic API (text.pollinations.ai);
+ * with a key, requests go to gen.pollinations.ai, which now requires one.
  * Docs: https://pollinations.ai/docs
  */
 export class PollinationsExecutor extends BaseExecutor {
@@ -14,8 +15,11 @@ export class PollinationsExecutor extends BaseExecutor {
     super("pollinations", PROVIDERS["pollinations"] || { format: "openai" });
   }
 
-  buildUrl(_model: string, _stream: boolean, _urlIndex = 0, _credentials = null): string {
-    return "https://text.pollinations.ai/openai/chat/completions";
+  buildUrl(_model: string, _stream: boolean, _urlIndex = 0, credentials: any = null): string {
+    const key = credentials?.apiKey || credentials?.accessToken;
+    return key
+      ? "https://gen.pollinations.ai/v1/chat/completions"
+      : "https://text.pollinations.ai/openai/chat/completions";
   }
 
   buildHeaders(credentials: any, stream = true): Record<string, string> {

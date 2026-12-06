@@ -40,7 +40,8 @@ test("AntigravityExecutor.buildHeaders includes auth and SSE accept", () => {
 
   assert.equal(headers.Authorization, "Bearer ag-token");
   assert.equal(headers.Accept, "text/event-stream");
-  assert.equal(headers["X-CoolRouter-Source"], "coolrouter");
+  assert.equal(headers["X-CoolRouter-Source"], undefined);
+  assert.match(headers["User-Agent"], /^antigravity\/ide\/\S+ darwin\/arm64$/);
 });
 
 test("AntigravityExecutor.transformRequest normalizes model, project and contents", async () => {

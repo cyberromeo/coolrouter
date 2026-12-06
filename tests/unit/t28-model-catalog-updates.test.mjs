@@ -17,28 +17,25 @@ test("T28: gemini-cli catalog includes preview models, gemini uses API sync", ()
   assert.ok(geminiCliIds.includes("gemini-3-flash-preview"));
 });
 
-test("T28: antigravity static catalog exposes current Gemini 3.1 model IDs", () => {
+test("T28: antigravity static catalog mirrors the registry", () => {
   const staticIds = (getStaticModelsForProvider("antigravity") || []).map((m) => m.id);
+  const registryIds = REGISTRY.antigravity.models.map((m) => m.id);
 
-  assert.ok(staticIds.includes("gemini-3.1-pro-high"));
+  assert.deepEqual(staticIds, registryIds);
   assert.ok(staticIds.includes("gemini-3.1-pro-low"));
-  assert.ok(staticIds.includes("gemini-3-flash"));
+  assert.ok(staticIds.includes("claude-sonnet-4-6"));
   assert.ok(!staticIds.includes("gemini-3-pro-high"));
-  assert.ok(!staticIds.includes("gemini-3-pro-low"));
 });
 
-test("T28: github registry exposes Gemini 3.1 Pro Preview and keeps legacy alias compatibility", async () => {
+test("T28: github registry carries the current Copilot catalog", async () => {
   const githubIds = REGISTRY.github.models.map((m) => m.id);
 
-  assert.ok(githubIds.includes("gemini-3.1-pro-preview"));
+  assert.ok(githubIds.includes("claude-haiku-4.5"));
+  assert.ok(!githubIds.includes("auto"), "auto is Cool Router's own route name");
 
-  const canonical = await getModelInfoCore("gh/gemini-3.1-pro-preview", {});
+  const canonical = await getModelInfoCore("gh/claude-haiku-4.5", {});
   assert.equal(canonical.provider, "github");
-  assert.equal(canonical.model, "gemini-3.1-pro-preview");
-
-  const legacy = await getModelInfoCore("gh/gemini-3-pro", {});
-  assert.equal(legacy.provider, "github");
-  assert.equal(legacy.model, "gemini-3.1-pro-preview");
+  assert.equal(canonical.model, "claude-haiku-4.5");
 });
 
 test("T28: qwen registry uses native chat.qwen.ai base URL", () => {

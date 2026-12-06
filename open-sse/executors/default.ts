@@ -8,6 +8,7 @@ import {
   joinClaudeCodeCompatibleUrl,
 } from "../services/claudeCodeCompatible.ts";
 import { getOpenAICompatibleType, isClaudeCodeCompatible } from "../services/provider.ts";
+import { getModelTargetFormat, PROVIDER_ID_TO_ALIAS } from "../config/providerModels.ts";
 
 export class DefaultExecutor extends BaseExecutor {
   constructor(provider) {
@@ -15,7 +16,6 @@ export class DefaultExecutor extends BaseExecutor {
   }
 
   buildUrl(model, stream, urlIndex = 0, credentials = null) {
-    void model;
     void stream;
     void urlIndex;
     if (this.provider?.startsWith?.("openai-compatible-")) {
@@ -56,8 +56,20 @@ export class DefaultExecutor extends BaseExecutor {
         const resourceUrl = credentials?.providerSpecificData?.resourceUrl;
         return `https://${resourceUrl || "portal.qwen.ai"}/v1/chat/completions`;
       }
-      default:
-        return this.config.baseUrl;
+      default: {
+        // Models the catalog marks as Responses-only (e.g. OpenAI's GPT-6 family, xAI's
+        // multi-agent Grok) must hit /responses; chatCore already translates the body.
+        const baseUrl = this.config.baseUrl;
+        const alias = PROVIDER_ID_TO_ALIAS[this.provider] || this.provider;
+        if (
+          typeof baseUrl === "string" &&
+          /\/chat\/completions\/?$/.test(baseUrl) &&
+          getModelTargetFormat(alias, model) === "openai-responses"
+        ) {
+          return baseUrl.replace(/\/chat\/completions\/?$/, "/responses");
+        }
+        return baseUrl;
+      }
     }
   }
 

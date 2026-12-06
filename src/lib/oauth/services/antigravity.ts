@@ -1,3 +1,7 @@
+import {
+  getAntigravityApiHeaders,
+  getAntigravityLoadCodeAssistMetadata,
+} from "@coolrouter/open-sse/config/clientIdentity.ts";
 import crypto from "crypto";
 import open from "open";
 import { ANTIGRAVITY_CONFIG } from "../constants/oauth";
@@ -83,24 +87,14 @@ export class AntigravityService {
    * Get common headers for Antigravity API calls
    */
   getApiHeaders(accessToken: string) {
-    return {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-      "User-Agent": this.config.loadCodeAssistUserAgent,
-      "X-Goog-Api-Client": this.config.loadCodeAssistApiClient,
-      "Client-Metadata": this.config.loadCodeAssistClientMetadata,
-    };
+    return getAntigravityApiHeaders(accessToken);
   }
 
   /**
    * Get metadata object for API calls
    */
   getMetadata() {
-    return {
-      ideType: "IDE_UNSPECIFIED",
-      platform: "PLATFORM_UNSPECIFIED",
-      pluginType: "GEMINI",
-    };
+    return getAntigravityLoadCodeAssistMetadata();
   }
 
   /**

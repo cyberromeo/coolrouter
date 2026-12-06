@@ -4,6 +4,32 @@ All notable changes to Cool Router are documented here.
 
 ## [Unreleased]
 
+## [0.2.5] — 2026-12-06
+
+A connectivity release. Cool Router's provider layer is re-synced with upstream OmniRoute v3.8.56, so subscriptions sign in again and every provider routes to models it still serves.
+
+### Fixed — subscriptions rejecting Cool Router
+
+- **Claude Code, Codex, GitHub Copilot and Antigravity** now present current client identities (Claude Code 2.1.280, Codex 0.165.0, Copilot CLI 1.0.91, Antigravity 2.5.5). The old pins were months out of date, and these backends gate sign-in and newer models on the client version, which showed up as 400/403 errors and missing models.
+- **GitHub Copilot** uses the Copilot CLI identity everywhere: chat, token refresh, the first connect and usage now send the same headers, instead of three different VS Code versions. This also unlocks Copilot's current model list.
+- **Antigravity** connects with the identity Google expects (macOS desktop build, numeric client metadata on project setup), no longer sends a Cool Router header to Google, and generates on the endpoint the desktop app uses.
+- Version pins can be overridden without an update: `CLAUDE_CLI_VERSION`, `CODEX_CLI_VERSION`, `GITHUB_COPILOT_CLI_VERSION`, `ANTIGRAVITY_IDE_VERSION`.
+
+### Fixed — API-key providers
+
+- **Model catalogs refreshed for 36 providers.** Many default models had been retired (NVIDIA's Llama 3.1, for one, now answers 410 Gone), so requests to them failed. The lists now match what each provider serves today; the model map and `auto` only route to live models.
+- **OpenAI and xAI Responses-only models** (the GPT-6 family, Grok multi-agent) are sent to `/responses` automatically.
+- **Hugging Face** uses the Inference Providers router; every request was pinned to Llama 3.1 70B before.
+- **Cohere** requests go to its OpenAI-compatible endpoint; they were sent to the native `/v2/chat` API.
+- **Pollinations** uses `gen.pollinations.ai` when you add a key and the free Classic API without one.
+- **DeepSeek** uses its current endpoint.
+- **OpenCode Go** sends the conversation session it now requires; every request was rejected with `MissingSessionID`. OpenCode requests running at the same time no longer pick up each other's API format.
+- **NVIDIA** lists only models its API still serves (some catalog entries answered 410 Gone).
+
+### Retired
+
+- **Gemini CLI** (Google closed it to third-party apps), **Qwen Code OAuth** (shut down), **Puter** (removed at its owner's request) and **Hyperbolic** (API decommissioned) are hidden from Add a provider. Existing connections stay, and requests to them return a clear 410 telling you what to use instead.
+
 ## [0.2.1] — 2026-11-11
 
 A simpler Cool Router: add your providers, choose which of their models answer Opus, Sonnet and Haiku, and connect Claude Code, Claude Desktop or Codex in a click.

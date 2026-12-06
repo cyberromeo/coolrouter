@@ -16,11 +16,9 @@ const {
   capThinkingBudget,
 } = await import("../../src/shared/constants/modelSpecs.ts");
 
-test("T31: antigravity static catalog exposes Gemini 3.1 Pro High/Low model IDs", () => {
-  // gemini-3.1-pro-high/low are Antigravity (Cloud Code sandbox) models,
-  // not Gemini AI Studio models. They live in the static catalog, not the registry.
+test("T31: antigravity static catalog exposes Gemini 3.1 Pro Low", () => {
+  // gemini-3.1-pro-high was retired from Antigravity; -low is still served.
   const staticIds = (getStaticModelsForProvider("antigravity") || []).map((m) => m.id);
-  assert.ok(staticIds.includes("gemini-3.1-pro-high"));
   assert.ok(staticIds.includes("gemini-3.1-pro-low"));
 });
 

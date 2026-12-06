@@ -1,3 +1,4 @@
+import { getAntigravityUserAgent } from "../config/clientIdentity.ts";
 import crypto, { randomUUID } from "crypto";
 import { BaseExecutor, mergeUpstreamExtraHeaders } from "./base.ts";
 import { PROVIDERS, OAUTH_ENDPOINTS, HTTP_STATUS } from "../config/constants.ts";
@@ -42,8 +43,7 @@ export class AntigravityExecutor extends BaseExecutor {
     return {
       "Content-Type": "application/json",
       Authorization: `Bearer ${credentials.accessToken}`,
-      "User-Agent": this.config.headers?.["User-Agent"] || "antigravity/1.104.0 darwin/arm64",
-      "X-CoolRouter-Source": "coolrouter",
+      "User-Agent": this.config.headers?.["User-Agent"] || getAntigravityUserAgent(),
       Accept: "text/event-stream",
     };
   }

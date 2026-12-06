@@ -6,6 +6,7 @@ import {
   isAnthropicCompatibleProvider,
 } from "@/shared/constants/providers";
 import { PROVIDER_MODELS } from "@/shared/constants/models";
+import { REGISTRY } from "@coolrouter/open-sse/config/providerRegistry.ts";
 import { getModelIsHidden, resolveProxyForProvider } from "@/lib/localDb";
 import { getStaticQoderModels } from "@coolrouter/open-sse/services/qoderCli.ts";
 import { runWithProxyContext } from "@coolrouter/open-sse/utils/proxyFetch.ts";
@@ -51,6 +52,10 @@ const KIMI_CODING_MODELS_CONFIG: ProviderModelsConfigEntry = {
   parseResponse: (data) => data.data || data.models || [],
 };
 
+function registryModels(provider: string): Array<{ id: string; name: string }> {
+  return (REGISTRY[provider]?.models || []).map((m) => ({ id: m.id, name: m.name || m.id }));
+}
+
 // Providers that return hardcoded models (no remote /models API)
 const STATIC_MODEL_PROVIDERS: Record<string, () => Array<{ id: string; name: string }>> = {
   deepgram: () => [
@@ -69,22 +74,8 @@ const STATIC_MODEL_PROVIDERS: Record<string, () => Array<{ id: string; name: str
     { id: "nanobanana-flash", name: "NanoBanana Flash (Gemini 2.5 Flash)" },
     { id: "nanobanana-pro", name: "NanoBanana Pro (Gemini 3 Pro)" },
   ],
-  antigravity: () => [
-    { id: "claude-opus-4-6-thinking", name: "Claude Opus 4.6 Thinking" },
-    { id: "claude-sonnet-4-6", name: "Claude Sonnet 4.6" },
-    { id: "gemini-3-flash", name: "Gemini 3 Flash" },
-    { id: "gemini-3.1-flash-image", name: "Gemini 3.1 Flash Image" },
-    { id: "gemini-3.1-pro-high", name: "Gemini 3.1 Pro (High)" },
-    { id: "gemini-3.1-pro-low", name: "Gemini 3.1 Pro (Low)" },
-    { id: "gpt-oss-120b-medium", name: "GPT OSS 120B Medium" },
-  ],
-  claude: () => [
-    { id: "claude-opus-4-6", name: "Claude Opus 4.6" },
-    { id: "claude-sonnet-4-6", name: "Claude Sonnet 4.6" },
-    { id: "claude-opus-4-5-20251101", name: "Claude Opus 4.5 (2025-11-01)" },
-    { id: "claude-sonnet-4-5-20250929", name: "Claude Sonnet 4.5 (2025-09-29)" },
-    { id: "claude-haiku-4-5-20251001", name: "Claude Haiku 4.5 (2025-10-01)" },
-  ],
+  antigravity: () => registryModels("antigravity"),
+  claude: () => registryModels("claude"),
   perplexity: () => [
     { id: "sonar", name: "Sonar (Fast Search)" },
     { id: "sonar-pro", name: "Sonar Pro (Advanced Search)" },
@@ -92,16 +83,7 @@ const STATIC_MODEL_PROVIDERS: Record<string, () => Array<{ id: string; name: str
     { id: "sonar-reasoning-pro", name: "Sonar Reasoning Pro (Advanced CoT + Search)" },
     { id: "sonar-deep-research", name: "Sonar Deep Research (Expert Analysis)" },
   ],
-  "bailian-coding-plan": () => [
-    { id: "qwen3.5-plus", name: "Qwen3.5 Plus" },
-    { id: "qwen3-max-2026-01-23", name: "Qwen3 Max (2026-01-23)" },
-    { id: "qwen3-coder-next", name: "Qwen3 Coder Next" },
-    { id: "qwen3-coder-plus", name: "Qwen3 Coder Plus" },
-    { id: "MiniMax-M2.5", name: "MiniMax M2.5" },
-    { id: "glm-5", name: "GLM 5" },
-    { id: "glm-4.7", name: "GLM 4.7" },
-    { id: "kimi-k2.5", name: "Kimi K2.5" },
-  ],
+  "bailian-coding-plan": () => registryModels("bailian-coding-plan"),
   qoder: () => getStaticQoderModels(),
 };
 

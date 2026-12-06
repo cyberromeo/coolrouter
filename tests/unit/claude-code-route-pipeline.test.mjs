@@ -324,9 +324,9 @@ test("Claude Code's real user agent is recognised", () => {
 test("anthropic-beta merge keeps provider defaults and drops OAuth betas for API keys", () => {
   assert.equal(mergeAnthropicBetaHeader("anthropic", null), null);
   assert.equal(mergeAnthropicBetaHeader("anthropic", "oauth-2025-04-20"), null);
-  const merged = mergeAnthropicBetaHeader("claude", "effort-2025-11-24,oauth-2025-04-20");
+  const merged = mergeAnthropicBetaHeader("claude", "context-1m-2025-08-07,oauth-2025-04-20");
   assert.ok(merged.startsWith("claude-code-20250219,oauth-2025-04-20"));
-  assert.ok(merged.endsWith(",effort-2025-11-24"));
+  assert.ok(merged.endsWith(",context-1m-2025-08-07"));
   assert.equal(merged.split(",").filter((b) => b === "oauth-2025-04-20").length, 1);
 });
 
